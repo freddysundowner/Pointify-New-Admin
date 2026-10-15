@@ -13,6 +13,10 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+// Registered when the module loads, NOT in an effect: a page's first request is made before the provider's effects
+// run, and would otherwise go out without the token (401, then silent retries).
+setAuthTokenGetter(() => localStorage.getItem("pointify_token"));
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [, setLocation] = useLocation();
   const [token, setToken] = useState<string | null>(() => localStorage.getItem("pointify_token"));

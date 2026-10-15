@@ -20,6 +20,7 @@ import aiLogsRouter from "./ai-logs";
 import settingsRouter from "./settings";
 import whatsNewRouter from "./whats-new";
 import leadAnalysisRouter from "./lead-analysis";
+import whatsappRouter from "./whatsapp";
 
 const router: IRouter = Router();
 
@@ -44,5 +45,6 @@ router.use(aiLogsRouter);
 router.use(settingsRouter);
 router.use(whatsNewRouter);
 router.use(leadAnalysisRouter);
+router.use(whatsappRouter);
 
 export default router;

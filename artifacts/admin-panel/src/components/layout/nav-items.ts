@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Users, Store, PackageSearch,
   UserSquare2, ReceiptText, ShoppingCart, Package,
   CreditCard, MessageSquare, Mail, Settings, BarChart3, Tags, Handshake,
-  Sparkles, Target,
+  Sparkles, Target, MessageCircle,
   type LucideIcon,
 } from "lucide-react";
 
@@ -27,6 +27,7 @@ export const navItems: NavItem[] = [
   { title: "Packages", href: "/packages", icon: Package },
   { title: "Subscriptions", href: "/subscriptions", icon: CreditCard },
   { title: "SMS Hub", href: "/sms", icon: MessageSquare },
+  { title: "WhatsApp Hub", href: "/whatsapp", icon: MessageCircle },
   { title: "Email Hub", href: "/email", icon: Mail },
   { title: "AI Insights", href: "/ai-logs", icon: Sparkles },
   { title: "Settings", href: "/settings", icon: Settings },
