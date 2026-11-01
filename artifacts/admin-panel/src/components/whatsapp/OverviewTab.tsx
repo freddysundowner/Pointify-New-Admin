@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, Bot, Link2, Sparkles } from "lucide-react";
+import { LeadIntelCard } from "./LeadIntelCard";
 import { formatNumber } from "@/lib/utils";
 import { waFetch, useWaMutation, useWaQuery, waErrorMessage, type WaStatus } from "@/lib/whatsapp";
 
@@ -82,6 +83,8 @@ export function OverviewTab() {
             </div>
           </CardContent>
         </Card>
+
+        <LeadIntelCard />
 
         <Card className="page-card">
           <CardHeader>

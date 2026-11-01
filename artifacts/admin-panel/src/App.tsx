@@ -30,7 +30,9 @@ import Email from "@/pages/email";
 import AiLogs from "@/pages/ai-logs";
 import Settings from "@/pages/settings";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { refetchOnWindowFocus: false } },
+});
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated } = useAuth();

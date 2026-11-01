@@ -12,7 +12,7 @@ import { verifyAdminSession } from "../lib/adminAuth";
  */
 const router: IRouter = Router();
 
-const AREAS = new Set(["status", "settings", "connections", "templates", "campaigns", "conversations", "llm", "knowledge"]);
+const AREAS = new Set(["status", "settings", "connections", "templates", "campaigns", "conversations", "llm", "leadintel", "knowledge"]);
 const TIMEOUT_MS = 60_000;
 
 router.use("/whatsapp", async (req, res) => {

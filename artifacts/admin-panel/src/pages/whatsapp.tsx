@@ -6,6 +6,7 @@ import { TemplatesTab } from "@/components/whatsapp/TemplatesTab";
 import { CampaignsTab } from "@/components/whatsapp/CampaignsTab";
 import { ConversationsTab } from "@/components/whatsapp/ConversationsTab";
 import { AiSettingsTab } from "@/components/whatsapp/AiSettingsTab";
+import { ActionsTab } from "@/components/whatsapp/ActionsTab";
 import { KnowledgeTab } from "@/components/whatsapp/KnowledgeTab";
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
   { value: "campaigns", label: "Campaigns", Component: CampaignsTab },
   { value: "conversations", label: "Conversations", Component: ConversationsTab },
   { value: "ai", label: "AI settings", Component: AiSettingsTab },
+  { value: "actions", label: "Actions", Component: ActionsTab },
   { value: "knowledge", label: "Knowledge", Component: KnowledgeTab },
 ];
 

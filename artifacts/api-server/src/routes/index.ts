@@ -1,4 +1,5 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
+import { verifyAdminSession } from "../lib/adminAuth";
 import healthRouter from "./health";
 import authRouter from "./auth";
 import analyticsRouter from "./analytics";
@@ -24,14 +25,30 @@ import whatsappRouter from "./whatsapp";
 
 const router: IRouter = Router();
 
+/**
+ * Everything below the public routes requires a valid operator session (the token minted by
+ * POST /auth/login). Public: health check, operator login, the partner portal (its own partner
+ * session, verified in routes/portal.ts) and the read-only "What's New" page data.
+ */
+function requireAdminSession(req: Request, res: Response, next: NextFunction): void {
+  if (req.path.startsWith("/portal/")) return next();
+  if (req.method === "GET" && req.path === "/whats-new") return next();
+  if (!verifyAdminSession(req.headers.authorization)) {
+    res.status(401).json({ message: "Authorization required" });
+    return;
+  }
+  next();
+}
+
 router.use(healthRouter);
 router.use(authRouter);
+router.use(portalRouter);
+router.use(requireAdminSession);
 router.use(analyticsRouter);
 router.use(statisticsRouter);
 router.use(adminsRouter);
 router.use(shopsRouter);
 router.use(partnersRouter);
-router.use(portalRouter);
 router.use(productsRouter);
 router.use(attendantsRouter);
 router.use(salesRouter);

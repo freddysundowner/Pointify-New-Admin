@@ -80,6 +80,22 @@ export function CampaignDetail({ id, onBack }: { id: number; onBack: () => void 
               </div>
             ))}
           </div>
+          {data.counts.sent > 0 && (
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-md border p-2">
+                <div className="text-xl font-bold">{Math.max(0, data.counts.sent - (data.delivery?.delivered ?? 0))}</div>
+                <div className="text-xs text-muted-foreground">✓ Sent, not yet delivered</div>
+              </div>
+              <div className="rounded-md border p-2">
+                <div className="text-xl font-bold">{data.delivery?.delivered ?? 0}</div>
+                <div className="text-xs text-muted-foreground">✓✓ Delivered</div>
+              </div>
+              <div className="rounded-md border p-2">
+                <div className="text-xl font-bold text-sky-600">{data.delivery?.read ?? 0}</div>
+                <div className="text-xs text-muted-foreground"><span className="text-sky-600">✓✓</span> Read</div>
+              </div>
+            </div>
+          )}
           {template?.bodyPreview && (
             <div>
               <p className="mb-1 text-sm font-medium">Preview{first ? ` for ${first.name ?? first.phone}` : ""}</p>
@@ -93,6 +109,7 @@ export function CampaignDetail({ id, onBack }: { id: number; onBack: () => void 
                   <TableHead>Owner</TableHead>
                   <TableHead>Phone</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Delivery</TableHead>
                   <TableHead>Variables</TableHead>
                   <TableHead>Error</TableHead>
                 </TableRow>
@@ -103,6 +120,13 @@ export function CampaignDetail({ id, onBack }: { id: number; onBack: () => void 
                     <TableCell className="font-medium">{r.name ?? "—"}</TableCell>
                     <TableCell className="whitespace-nowrap">{r.phone}</TableCell>
                     <TableCell><Badge variant={r.status === "failed" ? "destructive" : r.status === "sent" ? "default" : "secondary"}>{r.status}</Badge></TableCell>
+                    <TableCell className="whitespace-nowrap text-sm">
+                      {r.delivery === "read" ? <span className="text-sky-600" title="Read">✓✓ Read</span>
+                        : r.delivery === "delivered" ? <span title="Delivered">✓✓ Delivered</span>
+                        : r.delivery === "sent" ? <span className="text-muted-foreground" title="Sent">✓ Sent</span>
+                        : r.delivery === "failed" ? <span className="text-destructive" title="Failed">✗ Failed</span>
+                        : r.status === "sent" ? <span className="text-muted-foreground" title="Waiting for WhatsApp to confirm">…</span> : ""}
+                    </TableCell>
                     <TableCell className="min-w-[160px] text-xs text-muted-foreground">
                       {Object.entries(r.variables ?? {}).map(([k, v]) => `{{${k}}} = ${v}`).join(", ") || "—"}
                     </TableCell>

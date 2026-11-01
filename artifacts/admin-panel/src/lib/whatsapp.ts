@@ -48,6 +48,7 @@ export type WaTemplate = {
   bodyPreview: string | null;
   components: unknown[] | null;
   variableCount: number;
+  rejectedReason?: string | null;
 };
 
 export type WaCampaignCounts = { queued: number; sent: number; failed: number; skipped: number };
@@ -65,6 +66,7 @@ export type WaCampaign = {
   startedAt: string | null;
   finishedAt: string | null;
   counts: WaCampaignCounts;
+  delivery?: { delivered: number; read: number; failed: number };
 };
 
 export type WaRecipient = {
@@ -75,6 +77,7 @@ export type WaRecipient = {
   error: string | null;
   variables: Record<string, string> | null;
   messageId: string | null;
+  delivery?: string | null;
 };
 
 export type WaCampaignDetail = WaCampaign & { recipients: WaRecipient[] };
@@ -124,6 +127,7 @@ export type WaSettingsResponse = {
   };
   keysSet: Record<string, boolean>;
   providers: string[];
+  actionCatalog?: { name: string; risk: string; ownerOnly: boolean; description: string }[];
 };
 
 export type WaModel = { id: string; name?: string; pricing?: { in?: number; out?: number } | null; [key: string]: unknown };

@@ -14,6 +14,7 @@ import {
 import { Loader2, Plus, RefreshCw, Trash2, Webhook } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { waFetch, useWaMutation, useWaQuery, waErrorMessage, type WaConnection } from "@/lib/whatsapp";
+import { PendingSetups } from "./PendingSetups";
 import { ConnectNumberDialog } from "./ConnectNumberDialog";
 
 type ConnectionsResponse = { data: WaConnection[]; webhookUrl: string | null; safeMode: boolean };
@@ -42,6 +43,8 @@ export function ConnectionsTab() {
   const rows = data?.data ?? [];
 
   return (
+    <div className="space-y-4">
+    <PendingSetups />
     <Card className="page-card">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
@@ -149,5 +152,6 @@ export function ConnectionsTab() {
         </AlertDialogContent>
       </AlertDialog>
     </Card>
+    </div>
   );
 }
