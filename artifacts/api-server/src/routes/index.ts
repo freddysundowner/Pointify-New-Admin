@@ -22,6 +22,7 @@ import settingsRouter from "./settings";
 import whatsNewRouter from "./whats-new";
 import leadAnalysisRouter from "./lead-analysis";
 import whatsappRouter from "./whatsapp";
+import auditRouter from "./audit";
 
 const router: IRouter = Router();
 
@@ -45,6 +46,7 @@ router.use(authRouter);
 router.use(portalRouter);
 router.use(requireAdminSession);
 router.use(analyticsRouter);
+router.use(auditRouter);
 router.use(statisticsRouter);
 router.use(adminsRouter);
 router.use(shopsRouter);

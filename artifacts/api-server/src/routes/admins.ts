@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { proxy, proxyList, upstreamFetch, authHeaderFrom, normalizeList } from "../lib/upstream";
+import { auditPasswordReset } from "../lib/auditLog";
 
 const router: IRouter = Router();
 
@@ -169,6 +170,8 @@ router.get("/admins/:id/shops", async (req, res) => {
 });
 
 router.put("/admins/:id", async (req, res) => {
+  // editing an owner can also set their password
+  if (req.body?.password) auditPasswordReset(req, res, "owner", String(req.params.id));
   await proxy(req, res, { method: "PUT", path: `/admin/${req.params.id}`, body: req.body });
 });
 
@@ -182,6 +185,7 @@ router.post("/admins/:id/reset-password", async (req, res) => {
     res.status(400).json({ error: "A password of at least 4 characters is required" });
     return;
   }
+  auditPasswordReset(req, res, "owner", String(req.params.id));
   await proxy(req, res, {
     method: "POST",
     path: "/auth/reset/password/sms",

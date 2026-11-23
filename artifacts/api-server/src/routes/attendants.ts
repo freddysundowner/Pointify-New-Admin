@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { proxy, upstreamFetch, authHeaderFrom, normalizeList } from "../lib/upstream";
+import { auditPasswordReset } from "../lib/auditLog";
 
 const router: IRouter = Router();
 
@@ -68,6 +69,8 @@ router.get("/attendants/:id", async (req, res) => {
 });
 
 router.put("/attendants/:id", async (req, res) => {
+  // editing an attendant can also set their password
+  if (req.body?.password) auditPasswordReset(req, res, "attendant", String(req.params.id));
   await proxy(req, res, { method: "PUT", path: `/attendants/${req.params.id}`, body: req.body });
 });
 
@@ -76,6 +79,7 @@ router.put("/attendants/:id", async (req, res) => {
 // uses `phone` only as a fallback when the attendant has no number on file.
 router.post("/attendants/:id/reset-password", async (req, res) => {
   const { password, phone } = req.body ?? {};
+  auditPasswordReset(req, res, "attendant", String(req.params.id));
   await proxy(req, res, {
     method: "PUT",
     path: `/attendants/reset/password/sms/${req.params.id}`,

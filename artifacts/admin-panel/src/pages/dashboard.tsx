@@ -21,6 +21,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatKes, formatNumber } from "@/lib/utils";
+import { PasswordResetsCard } from "@/components/PasswordResetsCard";
 
 const num = (v: unknown): number => {
   const n = Number(v);
@@ -246,6 +247,8 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <PasswordResetsCard />
     </div>
   );
 }
