@@ -3049,6 +3049,7 @@ components:
             active: { type: number }
             expired: { type: number }
             expiringSoon: { type: number }
+            trial: { type: number }
             newThisMonth: { type: number }
         packages:
           type: array

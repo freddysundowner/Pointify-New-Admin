@@ -1065,6 +1065,7 @@ export type StatisticsResultSubscriptions = {
   active?: number;
   expired?: number;
   expiringSoon?: number;
+  trial?: number;
   newThisMonth?: number;
 };
 

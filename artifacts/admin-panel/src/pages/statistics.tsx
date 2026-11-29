@@ -456,23 +456,25 @@ export default function Statistics() {
           {/* Subscription health + catalog */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             <KpiCard
-              title="Active Subscriptions"
+              title="Paid Subscribers"
               icon={<Check className="h-4 w-4 text-muted-foreground" />}
               value={formatNumber(subscriptions.active)}
-              footer={`${formatNumber(subscriptions.newThisMonth)} new this month`}
+              footer={`${formatNumber(subscriptions.trial)} on free trial · ${formatNumber(
+                subscriptions.newThisMonth,
+              )} paid this month`}
             />
             <KpiCard
               title="Expiring Soon"
               icon={<AlertTriangle className="h-4 w-4 text-muted-foreground" />}
               value={formatNumber(subscriptions.expiringSoon)}
-              footer="Within the next 7 days"
+              footer="Customers lapsing within 7 days"
               accent={num(subscriptions.expiringSoon) > 0 ? "warn" : undefined}
             />
             <KpiCard
-              title="Expired Subscriptions"
+              title="Lapsed Customers"
               icon={<Repeat className="h-4 w-4 text-muted-foreground" />}
               value={formatNumber(subscriptions.expired)}
-              footer="Past their end date"
+              footer="Paid before, no running paid plan"
             />
             <KpiCard
               title="Products Catalogued"
@@ -490,7 +492,7 @@ export default function Statistics() {
                   <PackageIcon className="h-4 w-4" />
                   Plans in Use
                 </CardTitle>
-                <CardDescription>Active subscriptions by plan</CardDescription>
+                <CardDescription>Customers on a running plan, by plan</CardDescription>
               </CardHeader>
               <CardContent>
                 {packages.length === 0 ? (
@@ -501,7 +503,7 @@ export default function Statistics() {
                   <div className="space-y-1">
                     <div className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-4 border-b pb-2 text-xs font-medium text-muted-foreground">
                       <span>Plan</span>
-                      <span className="text-right">Active</span>
+                      <span className="text-right">Customers</span>
                       <span className="text-right">Revenue</span>
                     </div>
                     {packages.map((pkg, i) => (

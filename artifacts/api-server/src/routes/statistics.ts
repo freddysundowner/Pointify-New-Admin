@@ -17,8 +17,9 @@ const toNumber = (v: unknown): number => {
 
 // Revenue for an arbitrary date range. Upstream exposes only fixed buckets
 // (today/thisWeek/thisMonth/...), so we mirror its revenue definition here:
-// getSubscriptionSummary sums `amount` over subscriptions whose `createAt`
-// falls in the range (no `paid` filter), using UTC day boundaries. We fetch the
+// getSubscriptionSummary sums `amount` over PAID subscriptions (amount > 0)
+// whose `createAt` falls in the range, using UTC day boundaries; unpaid M-Pesa
+// attempts are stored too and must not count. We fetch the
 // full subscriptions list (upstream returns the whole array when no `page` query
 // is sent) and sum the matching amounts. Day boundaries are computed in UTC to
 // stay consistent with the upstream summary buckets; `to` is inclusive.
@@ -74,6 +75,7 @@ router.get("/statistics/revenue", async (req, res) => {
       const o = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
       const created = o.createAt ?? o.createdAt;
       if (created == null) continue;
+      if (o.paid !== true || toNumber(o.amount) <= 0) continue;
       const t = new Date(String(created)).getTime();
       if (Number.isNaN(t)) continue;
       if (t >= startMs && t < endMs) {

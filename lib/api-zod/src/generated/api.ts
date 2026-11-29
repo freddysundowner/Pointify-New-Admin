@@ -189,6 +189,7 @@ export const GetStatisticsResponse = zod.object({
   "active": zod.number().optional(),
   "expired": zod.number().optional(),
   "expiringSoon": zod.number().optional(),
+  "trial": zod.number().optional(),
   "newThisMonth": zod.number().optional()
 }).optional(),
   "packages": zod.array(zod.object({
