@@ -11,10 +11,15 @@ import {
 } from "@/lib/whatsapp";
 
 const SEGMENTS = [
-  { value: "all", label: "All owners" },
-  { value: "active", label: "Active subscription" },
+  { value: "lapsed_selling", label: "Paid before, not now, still selling" },
   { value: "trial", label: "On trial" },
-  { value: "expired", label: "Expired" },
+  { value: "lapsed_dormant", label: "Paid before, now dormant (no sale in 30 days)" },
+  { value: "stopped", label: "Never paid, used it then stopped" },
+  { value: "never_used", label: "Never paid, no sales yet" },
+  { value: "active", label: "Paying now" },
+  { value: "expired", label: "All with an ended plan or trial" },
+  { value: "none", label: "Never had a plan or trial" },
+  { value: "all", label: "All owners (including paying)" },
 ];
 
 const STATIC = "__static__";
@@ -25,13 +30,13 @@ export function NewCampaignDialog({ open, onOpenChange, onCreated }: { open: boo
   const [name, setName] = useState("");
   const [connectionId, setConnectionId] = useState("");
   const [templateId, setTemplateId] = useState("");
-  const [segment, setSegment] = useState("all");
+  const [segment, setSegment] = useState("lapsed_selling");
   // per variable number: a field name, or STATIC with the text kept in staticText
   const [sources, setSources] = useState<Record<string, string>>({});
   const [staticText, setStaticText] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!open) { setName(""); setConnectionId(""); setTemplateId(""); setSegment("all"); setSources({}); setStaticText({}); }
+    if (!open) { setName(""); setConnectionId(""); setTemplateId(""); setSegment("lapsed_selling"); setSources({}); setStaticText({}); }
   }, [open]);
 
   const template = templates.data?.data.find((t) => String(t.id) === templateId);

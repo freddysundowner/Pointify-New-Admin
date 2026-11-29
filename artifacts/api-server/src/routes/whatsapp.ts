@@ -8,11 +8,11 @@ import { verifyAdminSession } from "../lib/adminAuth";
  *
  * - Staff only: the proxy session token is verified here; the bot's admin key (WHATSAPP_BOT_ADMIN_KEY) never reaches the browser.
  * - Only the areas the admin pages use are forwarded.
- * - New campaigns are stamped with the staff member's email (`created_by`).
+ * - New campaigns and discounts are stamped with the staff member's email (`created_by`).
  */
 const router: IRouter = Router();
 
-const AREAS = new Set(["status", "settings", "connections", "templates", "campaigns", "conversations", "llm", "leadintel", "knowledge"]);
+const AREAS = new Set(["status", "settings", "connections", "templates", "campaigns", "offers", "conversations", "llm", "leadintel", "knowledge"]);
 const TIMEOUT_MS = 60_000;
 
 router.use("/whatsapp", async (req, res) => {
@@ -36,7 +36,7 @@ router.use("/whatsapp", async (req, res) => {
   const qs = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
   const method = req.method.toUpperCase();
   let body: unknown = req.body;
-  if (method === "POST" && /^\/campaigns\/?$/.test(req.path) && body && typeof body === "object") {
+  if (method === "POST" && /^\/(campaigns|offers)\/?$/.test(req.path) && body && typeof body === "object") {
     body = { ...(body as Record<string, unknown>), created_by: session.email };
   }
   const hasBody = !["GET", "HEAD", "DELETE"].includes(method) && body !== undefined && body !== null;
