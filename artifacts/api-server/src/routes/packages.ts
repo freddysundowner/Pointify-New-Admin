@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { proxy, proxyList } from "../lib/upstream";
+import { proxy, proxyList, staffProxy } from "../lib/upstream";
 
 const router: IRouter = Router();
 
@@ -28,7 +28,7 @@ router.get("/packages/for-user", async (req, res) => {
 });
 
 router.post("/packages", async (req, res) => {
-  await proxy(req, res, { method: "POST", path: "/packages/", body: req.body });
+  await staffProxy(req, res, { method: "POST", path: "/packages/", body: req.body });
 });
 
 router.get("/packages/:id", async (req, res) => {
@@ -36,11 +36,11 @@ router.get("/packages/:id", async (req, res) => {
 });
 
 router.put("/packages/:id", async (req, res) => {
-  await proxy(req, res, { method: "PUT", path: `/packages/${req.params.id}`, body: req.body });
+  await staffProxy(req, res, { method: "PUT", path: `/packages/${req.params.id}`, body: req.body });
 });
 
 router.delete("/packages/:id", async (req, res) => {
-  await proxy(req, res, { method: "DELETE", path: `/packages/${req.params.id}` });
+  await staffProxy(req, res, { method: "DELETE", path: `/packages/${req.params.id}` });
 });
 
 export default router;

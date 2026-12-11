@@ -3,10 +3,14 @@ import { Link, useLocation } from "wouter";
 import { MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { navItems, isNavActive, primaryMobileHrefs } from "./nav-items";
+import { visibleGroups, isNavActive, primaryMobileHrefs } from "./nav-items";
+import { useAuth } from "@/lib/auth";
 
 export function MobileNav() {
   const [location] = useLocation();
+  const { can } = useAuth();
+  const groups = visibleGroups(can);
+  const navItems = groups.flatMap((group) => group.items);
   const [moreOpen, setMoreOpen] = useState(false);
 
   const primary = primaryMobileHrefs
@@ -34,7 +38,7 @@ export function MobileNav() {
                 )}
               >
                 <item.icon className={cn("h-[22px] w-[22px]", active && "stroke-[2.5]")} />
-                <span className="leading-none">{item.title === "Platform Users" ? "Users" : item.title}</span>
+                <span className="leading-none">{item.title}</span>
               </Link>
             );
           })}
@@ -61,26 +65,34 @@ export function MobileNav() {
           <SheetHeader className="text-left">
             <SheetTitle>All sections</SheetTitle>
           </SheetHeader>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {navItems.map((item) => {
-              const active = isNavActive(location, item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMoreOpen(false)}
-                  className={cn(
-                    "flex flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center text-xs font-medium transition-colors active:scale-95",
-                    active
-                      ? "border-primary/30 bg-primary/10 text-primary"
-                      : "border-border bg-card text-foreground hover:bg-muted",
-                  )}
-                >
-                  <item.icon className="h-6 w-6" />
-                  <span className="leading-tight">{item.title}</span>
-                </Link>
-              );
-            })}
+          <div className="mt-2 max-h-[65vh] space-y-4 overflow-y-auto pb-2">
+            {groups.map((group) => (
+              <section key={group.key}>
+                <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <group.icon className="h-3.5 w-3.5" />
+                  {group.title}
+                </h3>
+                <div className="grid grid-cols-3 gap-2">
+                  {group.items.map((item) => {
+                    const active = isNavActive(location, item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMoreOpen(false)}
+                        className={cn(
+                          "flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center text-xs font-medium transition-colors active:scale-95",
+                          active ? "border-primary/30 bg-primary/10 text-primary" : "border-border bg-card text-foreground hover:bg-muted",
+                        )}
+                      >
+                        <item.icon className="h-5 w-5" />
+                        <span className="leading-tight">{item.title}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
         </SheetContent>
       </Sheet>

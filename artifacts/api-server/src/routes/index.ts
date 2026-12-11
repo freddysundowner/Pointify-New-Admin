@@ -23,6 +23,10 @@ import whatsNewRouter from "./whats-new";
 import leadAnalysisRouter from "./lead-analysis";
 import whatsappRouter from "./whatsapp";
 import auditRouter from "./audit";
+import integrationKeysRouter from "./integration-keys";
+import integrationAppsRouter from "./integration-apps";
+import teamRouter from "./team";
+import { requirePermission } from "../lib/permissions";
 
 const router: IRouter = Router();
 
@@ -45,6 +49,8 @@ router.use(healthRouter);
 router.use(authRouter);
 router.use(portalRouter);
 router.use(requireAdminSession);
+router.use(requirePermission);
+router.use(teamRouter);
 router.use(analyticsRouter);
 router.use(auditRouter);
 router.use(statisticsRouter);
@@ -65,5 +71,7 @@ router.use(settingsRouter);
 router.use(whatsNewRouter);
 router.use(leadAnalysisRouter);
 router.use(whatsappRouter);
+router.use(integrationKeysRouter);
+router.use(integrationAppsRouter);
 
 export default router;

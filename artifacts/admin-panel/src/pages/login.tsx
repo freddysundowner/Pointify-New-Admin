@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/lib/auth";
+import { useAuth, type Access } from "@/lib/auth";
 import { useLogin } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ export default function Login() {
     mutation: {
       onSuccess: (data) => {
         if (data.token && data.userdata) {
-          login(data.token, data.userdata);
+          login(data.token, data.userdata, (data as { access?: Access }).access);
           setLocation("/");
         }
       },

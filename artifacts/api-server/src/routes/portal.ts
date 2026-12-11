@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { upstreamFetch, normalizeList } from "../lib/upstream";
+import { upstreamFetch, normalizeList, payoutHeaders, staffHeaders } from "../lib/upstream";
 import {
   signPortalSession,
   verifyPortalSession,
@@ -165,6 +165,7 @@ router.post("/portal/auth/register", async (req, res) => {
             const linked = await upstreamFetch({
               method: "PUT",
               path: `/affiliates/${newId}`,
+              headers: staffHeaders(),
               body: {
                 parent: String(master["_id"]),
                 subCommission: DEFAULT_REFERRAL_SUB_COMMISSION,
@@ -257,25 +258,17 @@ router.put("/portal/me", async (req, res) => {
   const session = requireSession(req, res);
   if (!session) return;
   const body = (req.body ?? {}) as Record<string, unknown>;
-  const {
-    wallet: _w,
-    commission: _c,
-    blocked: _b,
-    active: _a,
-    code: _code,
-    otp: _o,
-    otp_expiry: _e,
-    _id: _id,
-    shops: _shops,
-    admins: _admins,
-    parent: _parent,
-    subCommission: _sc,
-    ...safe
-  } = body;
+  // An allow-list of plain text fields: anything else (wallet, commission, "$inc", ...) is dropped.
+  const safe: Record<string, string> = {};
+  for (const field of ["name", "email", "phonenumber", "address", "country", "password"]) {
+    const value = body[field];
+    if (typeof value === "string" && (value || field === "address")) safe[field] = value;
+  }
   try {
     const result = await upstreamFetch({
       method: "PUT",
       path: `/affiliates/${session.aid}`,
+      headers: staffHeaders(),
       body: safe,
       authHeader: upstreamAuth(session),
     });
@@ -970,7 +963,7 @@ router.post("/portal/sub-partners", async (req, res) => {
     // account under the caller (parent + share %), hashes the password, generates the referral code and
     // emails the welcome message. (The old flow registered publicly, then edited the new record with the
     // parent's token, which the API no longer allows because the parent does not own it yet.)
-    const createBody: Record<string, unknown> = { name, email, phonenumber, subCommission };
+    const createBody: Record<string, unknown> = { name, email, phonenumber, subCommission, parent: session.aid };
     if (typeof body["country"] === "string" && body["country"].trim()) {
       createBody["country"] = body["country"].trim();
     }
@@ -980,6 +973,7 @@ router.post("/portal/sub-partners", async (req, res) => {
     const created = await upstreamFetch({
       method: "POST",
       path: "/affiliates/sub-partners",
+      headers: staffHeaders(),
       body: createBody,
       authHeader: upstreamAuth(session),
     });
@@ -1070,6 +1064,7 @@ router.put("/portal/sub-partners/:id", async (req, res) => {
     const result = await upstreamFetch({
       method: "PUT",
       path: `/affiliates/${req.params.id}`,
+      headers: staffHeaders(),
       body: update,
       authHeader: upstreamAuth(session),
     });
@@ -1098,6 +1093,7 @@ router.post("/portal/withdraw", async (req, res) => {
       path: `/payments/awards/withdraw/${session.aid}`,
       body: { amount: body["amount"], phonenumber: body["phonenumber"] },
       authHeader: upstreamAuth(session),
+      headers: payoutHeaders(),
     });
     res.status(result.status).json(result.data);
   } catch (err) {

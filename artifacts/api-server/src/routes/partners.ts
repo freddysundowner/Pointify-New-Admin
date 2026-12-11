@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { upstreamFetch, authHeaderFrom, normalizeList } from "../lib/upstream";
+import { upstreamFetch, authHeaderFrom, normalizeList, staffHeaders } from "../lib/upstream";
 
 const router: IRouter = Router();
 
@@ -183,6 +183,7 @@ router.put("/partners/:id", async (req, res) => {
     const result = await upstreamFetch({
       method: "PUT",
       path: `/affiliates/${req.params.id}`,
+      headers: staffHeaders(),
       body: req.body,
       authHeader: authHeaderFrom(req),
     });
@@ -247,6 +248,7 @@ router.post("/partners/:id/credit", async (req, res) => {
     const result = await upstreamFetch({
       method: "PUT",
       path: `/affiliates/${req.params.id}`,
+      headers: staffHeaders(),
       body: { wallet: newWallet },
       authHeader: authHeaderFrom(req),
     });
@@ -589,6 +591,7 @@ router.delete("/partners/:id", async (req, res) => {
     const result = await upstreamFetch({
       method: "DELETE",
       path: `/affiliates/${req.params.id}`,
+      headers: staffHeaders(),
       authHeader: authHeaderFrom(req),
     });
     if (result.status >= 400) {

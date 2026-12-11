@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { upstreamFetch } from "../lib/upstream";
 import { signAdminSession } from "../lib/adminAuth";
+import { accessFor, forgetAccess } from "../lib/permissions";
 
 const router: IRouter = Router();
 
@@ -29,8 +30,19 @@ router.post("/auth/login", async (req, res) => {
       res.status(502).json({ message: "Unexpected response from the POS API" });
       return;
     }
+    forgetAccess(id);
+    const access = await accessFor(id);
+    if (!access) {
+      res.status(503).json({ message: "Could not check your permissions just now. Try again in a moment." });
+      return;
+    }
+    if (!access.active) {
+      res.status(403).json({ message: "This account has been switched off" });
+      return;
+    }
     res.status(200).json({
       ...body,
+      access: { name: access.name, roleName: access.roleName, superAdmin: access.superAdmin, permissions: access.permissions },
       token: signAdminSession({ id, email, ut: upstreamToken }),
     });
   } catch (err) {

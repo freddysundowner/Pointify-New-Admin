@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { proxy, proxyList, upstreamFetch, authHeaderFrom } from "../lib/upstream";
+import { proxy, proxyList, upstreamFetch, authHeaderFrom, staffProxy } from "../lib/upstream";
 import { verifyAdminSession } from "../lib/adminAuth";
 
 const router: IRouter = Router();
@@ -205,11 +205,11 @@ router.get("/subscriptions/:id", async (req, res) => {
 });
 
 router.delete("/subscriptions/:id", async (req, res) => {
-  await proxy(req, res, { method: "DELETE", path: `/subscriptions/${req.params.id}` });
+  await staffProxy(req, res, { method: "DELETE", path: `/subscriptions/${req.params.id}` });
 });
 
 router.put("/subscriptions/:id/extend", async (req, res) => {
-  await proxy(req, res, {
+  await staffProxy(req, res, {
     method: "PUT",
     path: `/subscriptions/extend/${req.params.id}`,
     body: req.body,
@@ -217,7 +217,7 @@ router.put("/subscriptions/:id/extend", async (req, res) => {
 });
 
 router.put("/subscriptions/:id/verify", async (req, res) => {
-  await proxy(req, res, {
+  await staffProxy(req, res, {
     method: "PUT",
     path: `/subscriptions/verify/${req.params.id}`,
     body: req.body,

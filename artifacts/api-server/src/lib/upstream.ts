@@ -105,12 +105,43 @@ export function authHeaderFrom(req: Request): string | undefined {
 }
 
 /**
+ * The key the POS API requires before it will send money. Attach it ONLY after verifying who is asking.
+ */
+export function payoutHeaders(): Record<string, string> {
+  return { "X-Payout-Key": process.env["PAYOUT_PROXY_KEY"] ?? "" };
+}
+
+/**
+ * The key the POS API requires before it will change a partner account. Attach it ONLY after verifying who is asking,
+ * and only with fields this server chose: never a client's body as it came.
+ */
+export function staffHeaders(): Record<string, string> {
+  return { "X-Staff-Key": process.env["STAFF_PROXY_KEY"] ?? "" };
+}
+
+/**
+ * For changes only staff may make (plans, other people's subscriptions): verify OUR staff session, then forward with the
+ * key the POS API requires for them. The key is never attached to an unverified request.
+ */
+export async function staffProxy(
+  req: Request,
+  res: Response,
+  opts: { method: string; path: string; query?: Record<string, unknown> | undefined; body?: unknown },
+): Promise<void> {
+  if (!verifyAdminSession(String(req.headers["authorization"] ?? ""))) {
+    res.status(401).json({ message: "Authorization required" });
+    return;
+  }
+  await proxy(req, res, { ...opts, headers: { "X-Staff-Key": process.env["STAFF_PROXY_KEY"] ?? "" } });
+}
+
+/**
  * Proxy a request to the upstream POS API and forward the response verbatim.
  */
 export async function proxy(
   req: Request,
   res: Response,
-  opts: { method: string; path: string; query?: Record<string, unknown> | undefined; body?: unknown },
+  opts: { method: string; path: string; query?: Record<string, unknown> | undefined; body?: unknown; headers?: Record<string, string> | undefined },
 ): Promise<void> {
   try {
     const result = await upstreamFetch({
@@ -119,6 +150,7 @@ export async function proxy(
       query: opts.query,
       body: opts.body,
       authHeader: authHeaderFrom(req),
+      headers: opts.headers,
     });
     res.status(result.status).json(result.data);
   } catch (err) {

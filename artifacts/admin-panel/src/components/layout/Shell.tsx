@@ -1,9 +1,9 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { AccountDialog } from "@/components/AccountDialog";
 import { Link, useLocation } from "wouter";
-import { Store, LogOut, UserCog, ArrowLeft } from "lucide-react";
-import { navItems, isNavActive } from "./nav-items";
+import { Store, LogOut, UserCog, ArrowLeft, ChevronRight } from "lucide-react";
+import { visibleGroups, isNavActive, type NavGroup } from "./nav-items";
 import { MobileNav } from "./MobileNav";
 import { useMobileHeader } from "@/lib/mobile-header";
 import {
@@ -12,14 +12,18 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -30,8 +34,83 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+const OPEN_KEY = "pointify_nav_open";
+
+function readOpen(): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPEN_KEY) || "null");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+// One group of related pages. It opens on its own when the page you are on belongs to it, and remembers what you opened.
+function NavGroupItem({ group, location }: { group: NavGroup; location: string }) {
+  const { state } = useSidebar();
+  const holdsCurrent = group.items.some((item) => isNavActive(location, item.href));
+  const [open, setOpen] = useState(() => holdsCurrent || readOpen().includes(group.key));
+
+  useEffect(() => {
+    if (holdsCurrent) setOpen(true);
+  }, [holdsCurrent]);
+
+  const change = (next: boolean) => {
+    setOpen(next);
+    try {
+      const others = readOpen().filter((key) => key !== group.key);
+      localStorage.setItem(OPEN_KEY, JSON.stringify(next ? [...others, group.key] : others));
+    } catch {
+      /* the choice just is not remembered */
+    }
+  };
+
+  // With the sidebar shrunk to icons there is no room for a list: the icon opens the group's first page
+  if (state === "collapsed") {
+    return (
+      <SidebarMenuItem>
+        <SidebarMenuButton asChild isActive={holdsCurrent} tooltip={group.title}>
+          <Link href={group.items[0].href}>
+            <group.icon className="h-4 w-4" />
+            <span>{group.title}</span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  }
+
+  return (
+    <Collapsible open={open} onOpenChange={change} asChild>
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton className={holdsCurrent ? "font-semibold" : undefined}>
+            <group.icon className="h-4 w-4" />
+            <span>{group.title}</span>
+            <ChevronRight className={`ml-auto h-4 w-4 text-sidebar-foreground/50 transition-transform ${open ? "rotate-90" : ""}`} />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {group.items.map((item) => (
+              <SidebarMenuSubItem key={item.href}>
+                <SidebarMenuSubButton asChild isActive={isNavActive(location, item.href)}>
+                  <Link href={item.href}>
+                    <item.icon className="h-3.5 w-3.5" />
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
-  const { logout, userdata } = useAuth();
+  const { logout, userdata, can, access } = useAuth();
+  const groups = visibleGroups(can);
   const [location, navigate] = useLocation();
   const { header } = useMobileHeader();
   const [accountOpen, setAccountOpen] = useState(false);
@@ -67,18 +146,10 @@ export function Shell({ children }: { children: ReactNode }) {
           
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Platform Control</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {navItems.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild isActive={isNavActive(location, item.href)}>
-                        <Link href={item.href}>
-                          <item.icon className="h-4 w-4" />
-                          <span>{item.title}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
+                  {groups.map((group) => (
+                    <NavGroupItem key={group.key} group={group} location={location} />
                   ))}
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -98,7 +169,7 @@ export function Shell({ children }: { children: ReactNode }) {
                       </Avatar>
                       <div className="grid flex-1 text-left text-sm leading-tight">
                         <span className="truncate font-semibold text-sidebar-foreground">{userdata?.username || "Admin"}</span>
-                        <span className="truncate text-xs text-sidebar-foreground/60">{userdata?.email}</span>
+                        <span className="truncate text-xs text-sidebar-foreground/60">{access?.roleName ? `${access.roleName} · ` : ""}{userdata?.email}</span>
                       </div>
                     </SidebarMenuButton>
                   </DropdownMenuTrigger>

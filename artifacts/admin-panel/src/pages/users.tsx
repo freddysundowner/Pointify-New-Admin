@@ -55,6 +55,7 @@ import {
   Eye,
   Pencil,
   KeyRound,
+  Plug,
   Trash2,
   Store,
   UserCog,
@@ -534,6 +535,12 @@ function UserActions({
           <Link href={`/users/${user._id}/shops`}>
             <Store className="mr-2 h-4 w-4" />
             Shops
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={`/api-keys?${new URLSearchParams({ owner: user._id, ownerName: user.username || user.email || "" })}`}>
+            <Plug className="mr-2 h-4 w-4" />
+            API keys
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => openDialog("reset", user)}>
